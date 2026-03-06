@@ -100,7 +100,8 @@ int app_2048::run(int show_command) // funkcja glowna
 
 // WZORCE:
 
-#include <windows.h>
+// #include <windows.h>
+// #include <windowsx.h>
 #include <cwchar>
 
 // Przykładowa procedura okna
@@ -110,33 +111,27 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 	{
 	case WM_MOUSEMOVE:
 	{
-		// WM_MOUSEMOVE - mysz poruszyła się nad obszarem klienta okna
-		// W lparam są spakowane współrzędne x i y
-
-		int x = (int)(short)LOWORD(lparam);
-		int y = (int)(short)HIWORD(lparam);
+		// Mysz poruszyła się nad obszarem klienta okna
+		int x = GET_X_LPARAM(lparam);
+		int y = GET_Y_LPARAM(lparam);
 
 		wchar_t buffer[128];
 		swprintf_s(buffer, L"Ruch myszy: x=%d y=%d", x, y);
-
-		// Zmieniamy tytuł okna na aktualną pozycję myszy
 		SetWindowTextW(hwnd, buffer);
-
 		return 0;
 	}
 
 	case WM_LBUTTONDOWN:
 	{
-		// Lewy przycisk myszy został wciśnięty
-
-		int x = (int)(short)LOWORD(lparam);
-		int y = (int)(short)HIWORD(lparam);
+		// Wciśnięcie lewego przycisku myszy
+		int x = GET_X_LPARAM(lparam);
+		int y = GET_Y_LPARAM(lparam);
 
 		wchar_t buffer[128];
 		swprintf_s(buffer, L"LEFT DOWN: x=%d y=%d", x, y);
 		SetWindowTextW(hwnd, buffer);
 
-		// Jeśli chcesz śledzić mysz nawet po wyjściu poza okno podczas przeciągania:
+		// Jeśli chcesz śledzić mysz również poza oknem:
 		// SetCapture(hwnd);
 
 		return 0;
@@ -144,16 +139,15 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 
 	case WM_LBUTTONUP:
 	{
-		// Lewy przycisk myszy został puszczony
-
-		int x = (int)(short)LOWORD(lparam);
-		int y = (int)(short)HIWORD(lparam);
+		// Puszczenie lewego przycisku myszy
+		int x = GET_X_LPARAM(lparam);
+		int y = GET_Y_LPARAM(lparam);
 
 		wchar_t buffer[128];
 		swprintf_s(buffer, L"LEFT UP: x=%d y=%d", x, y);
 		SetWindowTextW(hwnd, buffer);
 
-		// Jeśli wcześniej było SetCapture(hwnd), to tu zwykle:
+		// Jeśli wcześniej było SetCapture(hwnd):
 		// ReleaseCapture();
 
 		return 0;
@@ -161,153 +155,123 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 
 	case WM_RBUTTONDOWN:
 	{
-		// Prawy przycisk myszy został wciśnięty
-
-		int x = (int)(short)LOWORD(lparam);
-		int y = (int)(short)HIWORD(lparam);
+		// Wciśnięcie prawego przycisku myszy
+		int x = GET_X_LPARAM(lparam);
+		int y = GET_Y_LPARAM(lparam);
 
 		wchar_t buffer[128];
 		swprintf_s(buffer, L"RIGHT DOWN: x=%d y=%d", x, y);
 		SetWindowTextW(hwnd, buffer);
-
 		return 0;
 	}
 
 	case WM_RBUTTONUP:
 	{
-		// Prawy przycisk myszy został puszczony
-
-		int x = (int)(short)LOWORD(lparam);
-		int y = (int)(short)HIWORD(lparam);
+		// Puszczenie prawego przycisku myszy
+		int x = GET_X_LPARAM(lparam);
+		int y = GET_Y_LPARAM(lparam);
 
 		wchar_t buffer[128];
 		swprintf_s(buffer, L"RIGHT UP: x=%d y=%d", x, y);
 		SetWindowTextW(hwnd, buffer);
-
 		return 0;
 	}
 
 	case WM_MBUTTONDOWN:
 	{
-		// Środkowy przycisk myszy został wciśnięty
+		// Wciśnięcie środkowego przycisku myszy
+		int x = GET_X_LPARAM(lparam);
+		int y = GET_Y_LPARAM(lparam);
 
-		SetWindowTextW(hwnd, L"Middle mouse button down");
+		wchar_t buffer[128];
+		swprintf_s(buffer, L"MIDDLE DOWN: x=%d y=%d", x, y);
+		SetWindowTextW(hwnd, buffer);
 		return 0;
 	}
 
 	case WM_MOUSEWHEEL:
 	{
 		// Obrót kółkiem myszy
-		// Dodatnia wartość -> zwykle scroll w górę
-		// Ujemna wartość -> zwykle scroll w dół
-
-		short delta = (short)HIWORD(wparam);
+		int delta = GET_WHEEL_DELTA_WPARAM(wparam);
 
 		wchar_t buffer[128];
 		swprintf_s(buffer, L"Mouse wheel delta = %d", delta);
 		SetWindowTextW(hwnd, buffer);
-
 		return 0;
 	}
 
 	case WM_KEYDOWN:
 	{
 		// Klawisz został wciśnięty
-		// wparam zawiera kod klawisza
-
-		if (wparam == VK_ESCAPE)
+		switch (wparam)
 		{
+		case VK_ESCAPE:
 			SetWindowTextW(hwnd, L"ESC pressed");
-			DestroyWindow(hwnd); // zamknij okno
+			DestroyWindow(hwnd);
 			return 0;
-		}
 
-		if (wparam == VK_LEFT)
-		{
+		case VK_LEFT:
 			SetWindowTextW(hwnd, L"LEFT ARROW pressed");
 			return 0;
-		}
 
-		if (wparam == VK_RIGHT)
-		{
+		case VK_RIGHT:
 			SetWindowTextW(hwnd, L"RIGHT ARROW pressed");
 			return 0;
-		}
 
-		if (wparam == VK_UP)
-		{
+		case VK_UP:
 			SetWindowTextW(hwnd, L"UP ARROW pressed");
 			return 0;
-		}
 
-		if (wparam == VK_DOWN)
-		{
+		case VK_DOWN:
 			SetWindowTextW(hwnd, L"DOWN ARROW pressed");
 			return 0;
-		}
 
-		if (wparam == 'W')
-		{
+		case 'W':
 			SetWindowTextW(hwnd, L"W pressed");
 			return 0;
-		}
 
-		if (wparam == 'A')
-		{
+		case 'A':
 			SetWindowTextW(hwnd, L"A pressed");
 			return 0;
-		}
 
-		if (wparam == 'S')
-		{
+		case 'S':
 			SetWindowTextW(hwnd, L"S pressed");
 			return 0;
-		}
 
-		if (wparam == 'D')
-		{
+		case 'D':
 			SetWindowTextW(hwnd, L"D pressed");
 			return 0;
 		}
 
-		return 0;
+		break;
 	}
 
 	case WM_KEYUP:
 	{
 		// Klawisz został puszczony
-
 		SetWindowTextW(hwnd, L"Key released");
 		return 0;
 	}
 
 	case WM_CHAR:
 	{
-		// WM_CHAR służy bardziej do wpisywania znaków tekstowych
-		// np. liter do pola tekstowego
-		// wparam zawiera znak Unicode
+		// Wpisany znak tekstowy
+		wchar_t ch = static_cast<wchar_t>(wparam);
 
-		wchar_t ch = (wchar_t)wparam;
 		wchar_t buffer[128];
-		swprintf_s(buffer, L"Character typed: %c", ch);
+		swprintf_s(buffer, L"Character typed: %lc", ch);
 		SetWindowTextW(hwnd, buffer);
-
 		return 0;
 	}
 
 	case WM_COMMAND:
 	{
-		// WM_COMMAND przychodzi np. z:
-		// - menu
-		// - buttonów
-		// - akceleratorów klawiaturowych
-
+		// Menu, buttony, akceleratory
 		int id = LOWORD(wparam);
 
 		switch (id)
 		{
 		case 1:
-			// przykładowe ID przycisku albo pozycji menu
 			SetWindowTextW(hwnd, L"Command 1 clicked");
 			return 0;
 
@@ -316,21 +280,16 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			return 0;
 		}
 
-		return 0;
+		break;
 	}
 
 	case WM_PAINT:
 	{
 		// Tu rysujemy zawartość okna
-		// To jedyne poprawne miejsce na zwykłe rysowanie GDI
-
 		PAINTSTRUCT ps;
 		HDC hdc = BeginPaint(hwnd, &ps);
 
-		// Prosty napis
 		TextOutW(hdc, 20, 20, L"Hello from WM_PAINT", 19);
-
-		// Przykładowy prostokąt
 		Rectangle(hdc, 20, 60, 200, 140);
 
 		EndPaint(hwnd, &ps);
@@ -339,32 +298,27 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 
 	case WM_SIZE:
 	{
-		// Rozmiar okna się zmienił
-		// LOWORD(lparam) = nowa szerokość
-		// HIWORD(lparam) = nowa wysokość
-
-		int width = LOWORD(lparam);
-		int height = HIWORD(lparam);
+		// Zmiana rozmiaru obszaru klienta
+		int width = GET_X_LPARAM(lparam);
+		int height = GET_Y_LPARAM(lparam);
 
 		wchar_t buffer[128];
 		swprintf_s(buffer, L"Resize: width=%d height=%d", width, height);
 		SetWindowTextW(hwnd, buffer);
-
 		return 0;
 	}
 
 	case WM_CLOSE:
-		// Użytkownik kliknął X w oknie
+		// Kliknięcie X
 		DestroyWindow(hwnd);
 		return 0;
 
 	case WM_DESTROY:
-		// Okno jest niszczone - kończymy pętlę komunikatów
+		// Kończy pętlę komunikatów
 		PostQuitMessage(0);
 		return 0;
 	}
 
-	// Jeśli nie obsługujemy komunikatu sami,
-	// przekazujemy go do domyślnej obsługi Windowsa
+	// Nieobsłużone komunikaty oddajemy Windowsowi
 	return DefWindowProcW(hwnd, msg, wparam, lparam);
 }
