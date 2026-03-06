@@ -5,7 +5,7 @@ class app_2048
 {
 private:
 	bool register_class();
-	static std::wstring const s_class_name;
+	static std::wstring const s_class_name; // = "xyz"
 	static LRESULT CALLBACK window_proc_static(
 		HWND window, UINT message,
 		WPARAM wparam, LPARAM lparam);
@@ -17,7 +17,7 @@ private:
 		WPARAM wparam, LPARAM lparam);
 	HWND create_window();
 	HINSTANCE m_instance; // uchwyt do instancji aplikacji otrzymany z maina
-	HWND m_main; // uchwyt do glownego okna programu
+	HWND m_main;		  // uchwyt do glownego okna programu
 public:
 	app_2048(HINSTANCE instance);
 	int run(int show_command);

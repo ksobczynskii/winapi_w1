@@ -8,12 +8,13 @@ bool app_2048::register_class()
 	if (GetClassInfoExW(m_instance, s_class_name.c_str(), // funkcja zwraca 0 jak nie jest zarejestrowana, zapobieganie ponownej rejestracji
 						&desc) != 0)
 		return true;
-	desc = {.cbSize = sizeof(WNDCLASSEXW),				   // rozmiar struktury, wymaganie winapi
-			.lpfnWndProc = window_proc_static,			   // wskaznik do funkcji obslugujacej zdarzenia
-			.hInstance = m_instance,					   // uchwyt do aplikacji
-			.hCursor = LoadCursorW(nullptr, L"IDC_ARROW"), // typ kursora
-			.lpszClassName = s_class_name.c_str()};		   // tworzymy strukture opisujaca klase do rejestracji klasy
-	return RegisterClassExW(&desc) != 0;				   // zwracamy sukces w przypadku zarejestrowania klasy
+	desc = {.cbSize = sizeof(WNDCLASSEXW),	   // rozmiar struktury, wymaganie winapi
+			.lpfnWndProc = window_proc_static, // wskaznik do funkcji obslugujacej zdarzenia
+			.hInstance = m_instance,		   // uchwyt do aplikacji
+			.hCursor = LoadCursorW(nullptr, L"IDC_ARROW"),
+			.hbrBackground = CreateSolidBrushW(RGB(10, 10, 10)), // typ kursora i kolor
+			.lpszClassName = s_class_name.c_str()};				 // tworzymy strukture opisujaca klase do rejestracji klasy
+	return RegisterClassExW(&desc) != 0;						 // zwracamy sukces w przypadku zarejestrowania klasy
 }
 
 HWND app_2048::create_window() // tu tworzymy okienko  po wstepnym zarejestrowaniu
@@ -98,14 +99,17 @@ int app_2048::run(int show_command) // funkcja glowna
 	return EXIT_SUCCESS;
 }
 
+// USEFUl:
+
+SetWindowPosW()
 // WZORCE:
 
 // #include <windows.h>
 // #include <windowsx.h>
 #include <cwchar>
 
-// Przykładowa procedura okna
-LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
+	// Przykładowa procedura okna
+	LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
 	switch (msg)
 	{
